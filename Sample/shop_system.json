@@ -1,0 +1,20 @@
+{
+  "name": "Online shop (sample)",
+  "description": "A customer web shop with a public API, an admin panel, a payment service and a customer database.",
+  "components": [
+    {"id": "customer", "name": "Customer", "type": "external_actor", "exposure": "internet", "auth": "n/a", "data": "public"},
+    {"id": "web", "name": "Shop web app", "type": "web_app", "exposure": "internet", "auth": "password", "data": "confidential", "logs_pii": true},
+    {"id": "api", "name": "Orders API", "type": "api", "exposure": "internet", "auth": "token", "data": "confidential"},
+    {"id": "admin", "name": "Admin panel", "type": "web_app", "exposure": "internet", "auth": "password", "data": "restricted"},
+    {"id": "payments", "name": "Payment service", "type": "service", "exposure": "internal", "auth": "mtls", "data": "restricted"},
+    {"id": "db", "name": "Customer DB", "type": "database", "exposure": "internal", "auth": "password", "data": "restricted", "encrypted_at_rest": false}
+  ],
+  "flows": [
+    {"id": "F1", "source": "customer", "target": "web", "protocol": "https", "data": "login, cart"},
+    {"id": "F2", "source": "web", "target": "api", "protocol": "https", "data": "order requests"},
+    {"id": "F3", "source": "api", "target": "payments", "protocol": "tcp", "data": "card charge"},
+    {"id": "F4", "source": "api", "target": "db", "protocol": "internal", "data": "orders, customer records", "crosses_trust_boundary": false},
+    {"id": "F5", "source": "customer", "target": "api", "protocol": "http", "data": "order status (legacy)"},
+    {"id": "F6", "source": "admin", "target": "db", "protocol": "internal", "data": "admin queries", "crosses_trust_boundary": false}
+  ]
+}
